@@ -1,0 +1,31 @@
+local HttpService = game:GetService("HttpService")
+local webhookURL = "https://discord.com/api/webhooks/1445546918792134797/mLFuhOA4jspayzi55k6MtmrtBK85yAqdt5aj_qN0pJb35RvpTuB1O-pxgzedwLTgLf-M"
+
+local threshold = 50000000 -- 50 million
+
+local function sendAlert(player, value)
+    local data = {
+        ["content"] = "**HIGH VALUE PLAYER DETECTED**",
+        ["embeds"] = {{
+            ["title"] = player.Name .. " joined your game",
+            ["description"] = "Brainrot Value: **" .. value .. "**",
+            ["color"] = 16711680,
+            ["footer"] = { ["text"] = "Auto Alert System" },
+            ["timestamp"] = DateTime.now():ToIsoDate()
+        }}
+    }
+
+    local jsonData = HttpService:JSONEncode(data)
+    HttpService:PostAsync(webhookURL, jsonData)
+end
+
+game.Players.PlayerAdded:Connect(function(player)
+    player:WaitForChild("leaderstats")
+
+    -- CHANGE THIS to your stat name
+    local stat = player.leaderstats:WaitForChild("BrainrotValue")
+
+    if stat.Value >= threshold then
+        sendAlert(player, stat.Value)
+    end
+end)
